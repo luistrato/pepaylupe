@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Sorpresa Canaria!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #fbc02d; /* Amarillo Canario */
+            --secondary-color: #0288d1; /* Azul Atlántico */
+            --text-color: #37474f;
+            --bg-gradient: linear-gradient(135deg, #fff9c4 0%, #b3e5fc 100%);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-gradient);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            user-select: none;
+        }
+
+        /* CARD PANEL */
+        .card-panel {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.19);
+            padding: 30px; /* Un poco menos de padding para dar espacio a la foto */
+            text-align: center;
+            max-width: 90%;
+            width: 450px;
+            max-height: 95vh; /* Evita que se salga de la pantalla en móviles */
+            overflow-y: auto; /* Permite scroll si la pantalla es muy pequeña */
+            position: relative;
+            z-index: 20;
+        }
+
+        h1 { 
+            font-weight: 900; 
+            color: #f57f17; 
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        h2 { margin: 10px 0; color: var(--secondary-color); }
+        p { font-weight: 300; font-size: 1.1rem; margin-bottom: 25px; }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            top: 0;
+            left: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* BOTONES */
+        .btn-group { display: flex; gap: 20px; justify-content: center; }
+
+        .mat-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background 0.2s;
+            outline: none;
+        }
+
+        .mat-btn:hover {
+            transform: scale(1.05);
+            background-color: #0277bd;
+        }
+
+        /* JUEGO */
+        #game-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+        }
+
+        .target {
+            position: absolute;
+            font-size: 3.5rem;
+            cursor: pointer;
+            pointer-events: auto;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.2));
+            animation: floatEmoji 3s infinite ease-in-out alternate;
+            transition: transform 0.1s;
+        }
+        .target:active { transform: scale(0.8); }
+
+        @keyframes floatEmoji {
+            from { transform: translateY(0) rotate(-5deg); }
+            to { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        #score-board {
+            position: absolute; top: 30px; right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .burst {
+            position: absolute; width: 10px; height: 10px;
+            background: gold; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: burstEffect 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes burstEffect {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(15); opacity: 0; }
+        }
+
+        /* INPUT TRIVIA */
+        .input-group { margin: 20px 0; text-align: left; }
+        input[type="text"] {
+            width: 100%; padding: 12px; font-size: 1rem;
+            border: 2px solid #ddd; border-radius: 8px;
+            box-sizing: border-box; outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--secondary-color); }
+        .error-msg {
+            color: #d32f2f; font-size: 0.9rem; height: 20px;
+            margin-top: 5px; visibility: hidden;
+        }
+
+        /* TICKET FINAL */
+        .ticket-card {
+            background: white; border-radius: 16px;
+            overflow: hidden; width: 90%; max-width: 450px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+            text-align: center;
+            animation: slideUp 0.8s ease-out;
+            z-index: 30;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .ticket-header { background-color: var(--secondary-color); color: white; padding: 15px; }
+
+        .destination {
+            font-size: 2.2rem; color: #f57f17; font-weight: 900;
+            margin: 5px 0; text-transform: uppercase;
+        }
+
+        .dates-badge {
+            display: inline-block; background: #fff3e0; color: #e65100;
+            padding: 5px 15px; border-radius: 4px; font-weight: 700;
+            margin-bottom: 15px; border-left: 5px solid #e65100;
+        }
+
+        /* --- AQUÍ ESTÁ EL CAMBIO PARA IMAGEN VERTICAL --- */
+        .image-container {
+            width: 100%;
+            
+            /* Aumentamos la altura para que quepa una foto vertical */
+            height: 400px; 
+            
+            background-color: #fafafa; /* Fondo suave por si quedan huecos a los lados */
+            margin-bottom: 15px;
+            
+            /* Ajuste de la imagen */
+            background-image: url('grancanaria.jpg'); 
+            background-size: contain; /* IMPORTANTE: Muestra la foto entera sin recortar */
+            background-repeat: no-repeat;
+            background-position: center;
+            
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        /* ----------------------------------------------- */
+
+        .show-info {
+            background: #eee; padding: 8px; border-radius: 8px;
+            margin-bottom: 10px; font-weight: bold; color: #333; font-size: 0.9rem;
+        }
+
+        .confetti {
+            position: absolute; width: 10px; height: 10px;
+            background-color: #f00; animation: fall linear forwards;
+            z-index: 999;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA 1: SELECCIÓN -->
+    <div id="intro-screen" class="screen">
+        <div class="card-panel">
+            <h1>¡Bienvenida!</h1>
+            <p>Antes de empezar la misión, necesito saber quién eres:</p>
+            <div class="btn-group">
+                <button class="mat-btn" onclick="selectPlayer('Pepa')">Soy Pepa</button>
+                <button class="mat-btn" onclick="selectPlayer('Lupe')">Soy Lupe</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: JUEGO -->
+    <div id="game-screen" class="screen hidden">
+        <div id="score-board">OBJETOS: <span id="score">0</span> / 10</div>
+        <div id="game-layer"></div>
+    </div>
+
+    <!-- PANTALLA 3: TRIVIA -->
+    <div id="trivia-screen" class="screen hidden">
+        <div class="card-panel">
+            <h2>🔒 Pregunta de Seguridad</h2>
+            <p>Has conseguido los objetos, pero para desbloquear el billete debes responder:</p>
+            <p><strong>¿Quién es el mejor humorista imitando a la madre canaria?</strong></p>
+            
+            <div class="input-group">
+                <input type="text" id="answer-input" placeholder="Escribe tu respuesta aquí...">
+                <div id="error-msg" class="error-msg">Respuesta incorrecta, inténtalo de nuevo.</div>
+            </div>
+            
+            <button class="mat-btn" onclick="checkAnswer()">VERIFICAR</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 4: REGALO FINAL -->
+    <div id="final-screen" class="screen hidden">
+        <div class="ticket-card">
+            <div class="ticket-header">
+                <small>¡RESPUESTA CORRECTA!</small>
+                <h2 style="font-size: 1.5rem; margin:0;">PREPARA LA MALETA</h2>
+            </div>
+            
+            <div style="padding: 15px;">
+                <p style="margin: 0; color: #78909c; font-size: 0.9rem;">TE VAS DE VIAJE CON <span id="companion-name">XXX</span> A</p>
+                <div class="destination">GRAN CANARIA</div>
+                
+                <div class="dates-badge">📅 17 DE ENERO</div>
+
+                <!-- La imagen vertical se verá entera aquí -->
+                <div class="image-container"></div>
+
+                <div class="show-info">
+                    🎭 Show: Cristito y la Madre Canaria
+                </div>
+
+                <p style="font-style: italic; color: #555; margin-bottom: 0;">"Viajito de ocio y humor"</p>
+                <p style="font-style: italic; color: #555; margin-bottom: 0;">"Con cariño Elena y Luis"</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const triviaScreen = document.getElementById('trivia-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const scoreDisplay = document.getElementById('score');
+        const gameLayer = document.getElementById('game-layer');
+        const errorMsg = document.getElementById('error-msg');
+        const companionSpan = document.getElementById('companion-name');
+
+        let score = 0;
+        const targetScore = 10;
+        let gameInterval;
+        const emojis = ['✈️', '🤣', '🍌', '🎭', '🥘', '🌴', '🍹', '🌞'];
+
+        function selectPlayer(name) {
+            if(name === 'Pepa') companionSpan.innerText = "LUPE";
+            else companionSpan.innerText = "PEPA";
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            startGame();
+        }
+
+        function startGame() {
+            spawnTarget();
+            gameInterval = setInterval(spawnTarget, 750);
+        }
+
+        function spawnTarget() {
+            if(score >= targetScore) return;
+            const el = document.createElement('div');
+            el.classList.add('target');
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            const x = Math.random() * (window.innerWidth - 100) + 20;
+            const y = Math.random() * (window.innerHeight - 150) + 50;
+            el.style.left = `${x}px`; el.style.top = `${y}px`;
+
+            el.addEventListener('click', (e) => {
+                if(el.style.opacity === "0") return;
+                score++; scoreDisplay.innerText = score;
+                createBurst(e.clientX, e.clientY);
+                el.style.transform = "scale(1.5)"; el.style.opacity = "0";
+                setTimeout(() => el.remove(), 200);
+                if (score >= targetScore) endGameAndShowTrivia();
+            });
+
+            setTimeout(() => {
+                if(el.parentNode && el.style.opacity !== "0") {
+                    el.style.opacity = "0";
+                    setTimeout(() => { if(el.parentNode) el.remove(); }, 300);
+                }
+            }, 2000);
+            gameLayer.appendChild(el);
+        }
+
+        function createBurst(x, y) {
+            const burst = document.createElement('div');
+            burst.classList.add('burst');
+            burst.style.left = x + 'px'; burst.style.top = y + 'px';
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 500);
+        }
+
+        function endGameAndShowTrivia() {
+            clearInterval(gameInterval);
+            setTimeout(() => {
+                gameScreen.classList.add('hidden');
+                triviaScreen.classList.remove('hidden');
+            }, 500);
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answer-input');
+            const answer = input.value.trim().toLowerCase();
+            if (answer.includes('cristito')) {
+                triviaScreen.classList.add('hidden');
+                finalScreen.classList.remove('hidden');
+                launchConfetti();
+            } else {
+                errorMsg.style.visibility = 'visible';
+                input.style.borderColor = 'red';
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#fbc02d', '#0288d1', '#e65100', '#fff'];
+            for(let i=0; i<150; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+</html>
