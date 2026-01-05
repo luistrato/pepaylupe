@@ -31,12 +31,12 @@
             background: white;
             border-radius: 16px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.19);
-            padding: 30px; /* Un poco menos de padding para dar espacio a la foto */
+            padding: 30px; 
             text-align: center;
             max-width: 90%;
             width: 450px;
-            max-height: 95vh; /* Evita que se salga de la pantalla en móviles */
-            overflow-y: auto; /* Permite scroll si la pantalla es muy pequeña */
+            max-height: 95vh; 
+            overflow-y: auto; 
             position: relative;
             z-index: 20;
         }
@@ -179,26 +179,19 @@
             margin-bottom: 15px; border-left: 5px solid #e65100;
         }
 
-        /* --- AQUÍ ESTÁ EL CAMBIO PARA IMAGEN VERTICAL --- */
+        /* IMAGEN VERTICAL AJUSTADA */
         .image-container {
             width: 100%;
-            
-            /* Aumentamos la altura para que quepa una foto vertical */
             height: 400px; 
-            
-            background-color: #fafafa; /* Fondo suave por si quedan huecos a los lados */
+            background-color: #fafafa;
             margin-bottom: 15px;
-            
-            /* Ajuste de la imagen */
             background-image: url('grancanaria.jpg'); 
-            background-size: contain; /* IMPORTANTE: Muestra la foto entera sin recortar */
+            background-size: contain; 
             background-repeat: no-repeat;
             background-position: center;
-            
             border-radius: 8px;
             box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
         }
-        /* ----------------------------------------------- */
 
         .show-info {
             background: #eee; padding: 8px; border-radius: 8px;
@@ -215,6 +208,9 @@
     </style>
 </head>
 <body>
+
+    <!-- ELEMENTO DE AUDIO OCULTO -->
+    <audio id="bg-music" src="musica.mp3" preload="auto"></audio>
 
     <!-- PANTALLA 1: SELECCIÓN -->
     <div id="intro-screen" class="screen">
@@ -264,15 +260,14 @@
                 
                 <div class="dates-badge">📅 17 DE ENERO</div>
 
-                <!-- La imagen vertical se verá entera aquí -->
                 <div class="image-container"></div>
 
                 <div class="show-info">
                     🎭 Show: Cristito y la Madre Canaria
                 </div>
 
-                <p style="font-style: italic; color: #555; margin-bottom: 0;">"Viajito de ocio y humor"</p>
-                <p style="font-style: italic; color: #555; margin-bottom: 0;">"Con cariño Elena y Luis"</p>
+                <p style="font-style: italic; color: #555; margin-bottom: 0;">Viajito de ocio y humor</p>
+                <p style="font-style: italic; color: #555; margin-bottom: 0;">Con mucho cariño Elena y Luis</p>
             </div>
         </div>
     </div>
@@ -286,6 +281,9 @@
         const gameLayer = document.getElementById('game-layer');
         const errorMsg = document.getElementById('error-msg');
         const companionSpan = document.getElementById('companion-name');
+        
+        // Elemento de Audio
+        const bgMusic = document.getElementById('bg-music');
 
         let score = 0;
         const targetScore = 10;
@@ -352,8 +350,13 @@
             const input = document.getElementById('answer-input');
             const answer = input.value.trim().toLowerCase();
             if (answer.includes('cristito')) {
+                // RESPUESTA CORRECTA
                 triviaScreen.classList.add('hidden');
                 finalScreen.classList.remove('hidden');
+                
+                // REPRODUCIR MÚSICA AQUI
+                bgMusic.play().catch(e => console.log("Audio play failed:", e));
+                
                 launchConfetti();
             } else {
                 errorMsg.style.visibility = 'visible';
